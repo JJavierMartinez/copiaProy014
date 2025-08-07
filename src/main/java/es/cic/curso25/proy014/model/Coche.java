@@ -1,14 +1,38 @@
 package es.cic.curso25.proy014.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 
 @Entity
 public class Coche {
 
+    @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+
+    private String marca;
+
+    private String modelo;
+
+    @OneToMany(mappedBy = "coche", cascade = {
+        CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE},
+        orphanRemoval = true, fetch = FetchType.EAGER)
+    @JsonManagedReference
+    private List<Multa> multas = new ArrayList<>();
+
+    @OneToOne(mappedBy = "coche")
+    private Plaza plaza;
 
     public Long getId() {
         return id;
@@ -16,6 +40,38 @@ public class Coche {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getMarca() {
+        return marca;
+    }
+
+    public void setMarca(String marca) {
+        this.marca = marca;
+    }
+
+    public String getModelo() {
+        return modelo;
+    }
+
+    public void setModelo(String modelo) {
+        this.modelo = modelo;
+    }
+
+    public List<Multa> getMultas() {
+        return multas;
+    }
+
+    public void setMultas(List<Multa> multas) {
+        this.multas = multas;
+    }
+
+    public Plaza getPlaza() {
+        return plaza;
+    }
+
+    public void setPlaza(Plaza plaza) {
+        this.plaza = plaza;
     }
 
     @Override
@@ -45,7 +101,7 @@ public class Coche {
 
     @Override
     public String toString() {
-        return "Coche [id=" + id + "]";
+        return "Coche [id=" + id + ", marca=" + marca + ", modelo=" + modelo + "]";
     }
 
     

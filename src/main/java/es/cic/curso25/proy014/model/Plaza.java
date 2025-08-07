@@ -3,12 +3,20 @@ package es.cic.curso25.proy014.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
 
 @Entity
 public class Plaza {
 
+    @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+
+    @OneToOne
+    private Coche coche;
+
+    private String ubicacion;
 
     public Long getId() {
         return id;
@@ -16,6 +24,22 @@ public class Plaza {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Coche getCoche() {
+        return coche;
+    }
+
+    public void setCoche(Coche coche) {
+        this.coche = coche;
+    }
+
+    public String getUbicacion() {
+        return ubicacion;
+    }
+
+    public void setUbicacion(String ubicacion) {
+        this.ubicacion = ubicacion;
     }
 
     @Override
@@ -45,7 +69,7 @@ public class Plaza {
 
     @Override
     public String toString() {
-        return "Plaza [id=" + id + "]";
+        return "Plaza [id=" + id + ", ubicacion=" + ubicacion + "]";
     }
 
     

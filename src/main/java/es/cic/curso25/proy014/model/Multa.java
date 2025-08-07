@@ -1,14 +1,28 @@
 package es.cic.curso25.proy014.model;
 
+import java.time.LocalDate;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import jakarta.persistence.ManyToOne;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
 @Entity
 public class Multa {
 
+    @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+
+    private double monto;
+
+    private LocalDate fecha;
+
+    @ManyToOne
+    @JsonBackReference
+    private Coche coche;
 
     public Long getId() {
         return id;
@@ -16,6 +30,30 @@ public class Multa {
 
     public void setId(Long id) {
         this.id = id;
+    } 
+
+    public double getMonto() {
+        return monto;
+    }
+
+    public void setMonto(double monto) {
+        this.monto = monto;
+    }
+
+    public LocalDate getFecha() {
+        return fecha;
+    }
+
+    public void setFecha(LocalDate fecha) {
+        this.fecha = fecha;
+    }
+
+    public Coche getCoche() {
+        return coche;
+    }
+
+    public void setCoche(Coche coche) {
+        this.coche = coche;
     }
 
     @Override
@@ -45,7 +83,7 @@ public class Multa {
 
     @Override
     public String toString() {
-        return "Multa [id=" + id + "]";
+        return "Multa [id=" + id + ", monto=" + monto + ", fecha=" + fecha + ", coche=" + coche + "]";
     }
 
     
