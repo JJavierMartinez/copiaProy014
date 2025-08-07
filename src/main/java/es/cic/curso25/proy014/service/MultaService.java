@@ -2,6 +2,8 @@ package es.cic.curso25.proy014.service;
 
 import es.cic.curso25.proy014.model.Multa;
 import es.cic.curso25.proy014.repository.MultaRepository;
+import es.cic.curso25.proy014.model.Coche;
+import es.cic.curso25.proy014.repository.CocheRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
+@Transactional
 @Service
 public class MultaService {
 
@@ -18,6 +21,15 @@ public class MultaService {
 
     @Autowired
     private MultaRepository multaRepository;
+
+    @Autowired
+    private CocheRepository cocheRepository;
+
+    @Transactional(readOnly = true)
+    public List<Multa> findByCocheId(Long cocheId) {
+        LOGGER.info("Buscando multas por id de coche: {}", cocheId);
+        return multaRepository.findByCocheId(cocheId);
+    }
 
     @Transactional(readOnly = true)
     public List<Multa> findAll() {
@@ -33,7 +45,12 @@ public class MultaService {
 
     public Multa save(Multa multa) {
         LOGGER.info("Guardando multa: {}", multa);
-        return multaRepository.save(multa);
+        Coche cocheBD = cocheRepository.findById(multa.getCoche().getId())
+            .orElseThrow(() -> new IllegalArgumentException("No existe el coche con id: " + multa.getCoche().getId()));
+        multa.setCoche(cocheBD);
+        Multa guardada = multaRepository.save(multa);
+        LOGGER.info("Multa guardada: {} con coche: {}", guardada.getId(), guardada.getCoche() != null ? guardada.getCoche().getId() : null);
+        return guardada;
     }
 
     public Multa update(Long id, Multa multaDetails) {

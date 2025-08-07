@@ -19,7 +19,13 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -54,31 +60,105 @@ public class MultaControllerIntegrationTest {
 
     @Test
     void ponerDosMultasAlCocheExistente() throws Exception {
+        Coche cocheRef = new Coche();
+        cocheRef.setId(coche.getId());
+
         Multa multa1 = new Multa();
         multa1.setMonto(100.0);
         multa1.setFecha(LocalDate.now());
-        multa1.setCoche(coche);
+        multa1.setCoche(cocheRef);
 
         Multa multa2 = new Multa();
         multa2.setMonto(200.0);
         multa2.setFecha(LocalDate.now().plusDays(1));
-        multa2.setCoche(coche);
+        multa2.setCoche(cocheRef);
 
         String json1 = objectMapper.writeValueAsString(multa1);
         String json2 = objectMapper.writeValueAsString(multa2);
 
         mockMvc.perform(post("/multa")
+                .with(httpBasic("usuario", "password"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json1))
                 .andExpect(status().isOk());
 
         mockMvc.perform(post("/multa")
+                .with(httpBasic("usuario", "password"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json2))
                 .andExpect(status().isOk());
 
         List<Multa> multas = multaRepository.findAll();
-        long count = multas.stream().filter(m -> m.getCoche().getId().equals(coche.getId())).count();
+        long count = multas.stream()
+            .filter(m -> m.getCoche() != null && m.getCoche().getId().equals(coche.getId()))
+            .count();
         assertThat(count).isGreaterThanOrEqualTo(2);
     }
+
+        @Test
+    void listarTodasLasMultas() throws Exception {
+        // Crear y guardar un coche
+        Coche cocheRef = new Coche();
+        cocheRef.setId(coche.getId());
+
+        // Crear y guardar dos multas
+        Multa multa1 = new Multa();
+        multa1.setMonto(50.0);
+        multa1.setFecha(LocalDate.now());
+        multa1.setCoche(cocheRef);
+
+        Multa multa2 = new Multa();
+        multa2.setMonto(75.0);
+        multa2.setFecha(LocalDate.now().plusDays(1));
+        multa2.setCoche(cocheRef);
+
+        multaRepository.save(multa1);
+        multaRepository.save(multa2);
+
+        mockMvc.perform(get("/multa").with(httpBasic("usuario", "password")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].id").exists())
+            .andExpect(jsonPath("$[1].id").exists())
+            .andExpect(jsonPath("$[0].monto").value(50.0))
+            .andExpect(jsonPath("$[1].monto").value(75.0));
+    }
+
+        @Test
+        void listarMultasPorCoche() throws Exception {
+        // Crear y guardar un coche
+        Coche cocheRef = new Coche();
+        cocheRef.setId(coche.getId());
+
+        // Crear y guardar dos multas para este coche
+        Multa multa1 = new Multa();
+        multa1.setMonto(30.0);
+        multa1.setFecha(LocalDate.now());
+        multa1.setCoche(cocheRef);
+
+        Multa multa2 = new Multa();
+        multa2.setMonto(60.0);
+        multa2.setFecha(LocalDate.now().plusDays(1));
+        multa2.setCoche(cocheRef);
+
+        multaRepository.save(multa1);
+        multaRepository.save(multa2);
+
+        // Crear una multa para otro coche
+        Coche otroCoche = new Coche();
+        otroCoche.setMarca("Seat");
+        otroCoche.setModelo("Ibiza");
+        otroCoche = cocheRepository.save(otroCoche);
+        Multa multaOtra = new Multa();
+        multaOtra.setMonto(99.0);
+        multaOtra.setFecha(LocalDate.now());
+        multaOtra.setCoche(otroCoche);
+        multaRepository.save(multaOtra);
+
+        mockMvc.perform(get("/multa/coche/" + coche.getId()).with(httpBasic("usuario", "password")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].monto").value(30.0))
+            .andExpect(jsonPath("$[1].monto").value(60.0))
+            .andExpect(jsonPath("$[2]").doesNotExist());
+    }
+
 }

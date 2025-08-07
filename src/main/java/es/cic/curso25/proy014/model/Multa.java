@@ -1,8 +1,12 @@
 package es.cic.curso25.proy014.model;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
+
 import java.time.LocalDate;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -10,6 +14,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 @Entity
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class Multa {
 
     @Id
@@ -20,8 +25,8 @@ public class Multa {
 
     private LocalDate fecha;
 
-    @ManyToOne
-    @JsonBackReference
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "coche_id", nullable = false)
     private Coche coche;
 
     public Long getId() {

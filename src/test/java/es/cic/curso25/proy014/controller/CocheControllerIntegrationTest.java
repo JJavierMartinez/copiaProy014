@@ -18,9 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -87,7 +87,7 @@ public class CocheControllerIntegrationTest {
         coche = cocheRepository.save(coche);
 
         mockMvc.perform(get("/coche/" + coche.getId())
-        )
+                .with(httpBasic("usuario", "password")))
         .andDo(print())
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(coche.getId()))
@@ -114,6 +114,7 @@ public class CocheControllerIntegrationTest {
         String json = objectMapper.writeValueAsString(coche);
 
         mockMvc.perform(put("/coche/" + coche.getId())
+                .with(httpBasic("usuario", "password"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
                 .andDo(print())
@@ -149,7 +150,8 @@ public class CocheControllerIntegrationTest {
         final Long cocheId = coche.getId();
 
         // Borrar el coche
-        mockMvc.perform(delete("/coche/" + cocheId))
+        mockMvc.perform(delete("/coche/" + cocheId)
+                .with(httpBasic("usuario", "password")))
                 .andDo(print())
                 .andExpect(status().isOk());
 
@@ -172,6 +174,7 @@ public class CocheControllerIntegrationTest {
         String json = objectMapper.writeValueAsString(coche);
 
         mockMvc.perform(post("/coche")
+                .with(httpBasic("usuario", "password"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
                 .andDo(print())
