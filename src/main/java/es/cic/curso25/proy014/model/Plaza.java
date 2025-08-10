@@ -1,9 +1,12 @@
 package es.cic.curso25.proy014.model;
 
+import jakarta.annotation.Nullable;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 
 @Entity
@@ -14,9 +17,14 @@ public class Plaza {
     private Long id;
 
     @OneToOne
+    @Nullable
     private Coche coche;
 
     private String ubicacion;
+
+    private boolean disponible;
+
+    private String descripcion;
 
     public Long getId() {
         return id;
@@ -40,6 +48,22 @@ public class Plaza {
 
     public void setUbicacion(String ubicacion) {
         this.ubicacion = ubicacion;
+    }
+
+    public boolean isDisponible() {
+        return disponible;
+    }
+
+    public void setDisponible(boolean disponible) {
+        this.disponible = disponible;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
     }
 
     @Override

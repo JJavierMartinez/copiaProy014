@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 
 import java.time.LocalDate;
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.JoinColumn;
 
@@ -24,6 +23,8 @@ public class Multa {
     private double monto;
 
     private LocalDate fecha;
+
+    private int numeroDeDias;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "coche_id", nullable = false)
@@ -61,6 +62,7 @@ public class Multa {
         this.coche = coche;
     }
 
+    
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -89,6 +91,14 @@ public class Multa {
     @Override
     public String toString() {
         return "Multa [id=" + id + ", monto=" + monto + ", fecha=" + fecha + ", coche=" + coche + "]";
+    }
+
+    public int getNumeroDeDias() {
+        return numeroDeDias;
+    }
+
+    public void setNumeroDeDias(int numeroDeDias) {
+        this.numeroDeDias = numeroDeDias;
     }
 
     

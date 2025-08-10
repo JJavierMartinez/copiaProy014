@@ -6,13 +6,14 @@ import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import java.util.ArrayList;
 import java.util.List;
 
-
+import jakarta.annotation.Nullable;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 
@@ -24,22 +25,30 @@ public class Coche {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
+    private String matricula;
+
     private String marca;
 
     private String modelo;
+
+    @OneToOne
+    @JoinColumn(name = "plaza_asignada_id")
+    private Plaza plazaAsignada;
+
+    @OneToOne
+    @JoinColumn(name = "plaza_actual_id")
+    private Plaza plazaActual;
 
     @OneToMany(mappedBy = "coche", cascade = {
         CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE},
         orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Multa> multas = new ArrayList<>();
 
-    @OneToOne(mappedBy = "coche")
-    private Plaza plaza;
-
     @JsonProperty("id")
     public Long getId() {
         return id;
     }
+    
 
     public void setId(Long id) {
         this.id = id;
@@ -70,11 +79,27 @@ public class Coche {
     }
 
     public Plaza getPlaza() {
-        return plaza;
+        return plazaActual;
     }
 
     public void setPlaza(Plaza plaza) {
-        this.plaza = plaza;
+        this.plazaActual = plaza;
+    }
+
+    public String getMatricula() {
+        return matricula;
+    }
+
+    public void setMatricula(String matricula) {
+        this.matricula = matricula;
+    }
+
+    public Plaza getPlazaAsignada() {
+        return plazaAsignada;
+    }
+
+    public void setPlazaAsignada(Plaza plazaAsignada) {
+        this.plazaAsignada = plazaAsignada;
     }
 
     @Override
@@ -105,6 +130,16 @@ public class Coche {
     @Override
     public String toString() {
         return "Coche [id=" + id + ", marca=" + marca + ", modelo=" + modelo + "]";
+    }
+
+
+    public Plaza getPlazaActual() {
+        return plazaActual;
+    }
+
+
+    public void setPlazaActual(Plaza plazaActual) {
+        this.plazaActual = plazaActual;
     }
 
     
